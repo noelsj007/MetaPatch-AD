@@ -1,9 +1,6 @@
 # Virtual environment
 .venv/
 
-# Claude Code
-.claude/
-
 # Python
 __pycache__/
 *.py[cod]
