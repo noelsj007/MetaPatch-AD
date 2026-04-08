@@ -1,0 +1,7 @@
+# Gaussian noise levels for sensor simulation [cite: 262]
+# Noise drift simulation parameters
+
+noise_level: 0.5
+noise_type: "gaussian"
+start_time: 1000
+affected_variables: []  # Empty means all variables

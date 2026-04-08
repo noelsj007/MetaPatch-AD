@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaPatch-AD — Process Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #131927;
+    --surface2: #1a2236;
+    --border: #243049;
+    --text: #e2e8f0;
+    --text-dim: #8892a8;
+    --accent-blue: #38bdf8;
+    --accent-cyan: #22d3ee;
+    --accent-purple: #a78bfa;
+    --accent-amber: #fbbf24;
+    --accent-rose: #fb7185;
+    --accent-emerald: #34d399;
+    --glow-blue: rgba(56, 189, 248, 0.15);
+    --glow-purple: rgba(167, 139, 250, 0.15);
+    --glow-amber: rgba(251, 191, 36, 0.15);
+    --glow-rose: rgba(251, 113, 133, 0.15);
+    --glow-emerald: rgba(52, 211, 153, 0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px 60px; }
+  header { text-align: center; margin-bottom: 48px; }
+  header h1 {
+    font-size: 2.2rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  header p { color: var(--text-dim); font-size: 1rem; max-width: 640px; margin: 0 auto; line-height: 1.6; }
+
+  .phase { position: relative; margin-bottom: 12px; }
+  .phase-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 2px;
+    color: var(--text-dim); margin-bottom: 12px; padding-left: 4px;
+  }
+  .phase-row { display: flex; gap: 16px; align-items: stretch; flex-wrap: wrap; }
+  .phase-row.center { justify-content: center; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+    flex: 1; min-width: 200px; max-width: 360px;
+    transition: transform 0.2s, box-shadow 0.3s;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card.blue   { border-color: var(--accent-blue);   box-shadow: 0 0 20px var(--glow-blue); }
+  .card.purple { border-color: var(--accent-purple); box-shadow: 0 0 20px var(--glow-purple); }
+  .card.amber  { border-color: var(--accent-amber);  box-shadow: 0 0 20px var(--glow-amber); }
+  .card.rose   { border-color: var(--accent-rose);   box-shadow: 0 0 20px var(--glow-rose); }
+  .card.emerald{ border-color: var(--accent-emerald); box-shadow: 0 0 20px var(--glow-emerald); }
+  .card.blue:hover   { box-shadow: 0 4px 30px var(--glow-blue); }
+  .card.purple:hover { box-shadow: 0 4px 30px var(--glow-purple); }
+  .card.amber:hover  { box-shadow: 0 4px 30px var(--glow-amber); }
+  .card.rose:hover   { box-shadow: 0 4px 30px var(--glow-rose); }
+  .card.emerald:hover{ box-shadow: 0 4px 30px var(--glow-emerald); }
+
+  .card-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; margin-bottom: 12px;
+  }
+  .card.blue .card-icon   { background: var(--glow-blue); }
+  .card.purple .card-icon { background: var(--glow-purple); }
+  .card.amber .card-icon  { background: var(--glow-amber); }
+  .card.rose .card-icon   { background: var(--glow-rose); }
+  .card.emerald .card-icon{ background: var(--glow-emerald); }
+
+  .card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .card.blue h3   { color: var(--accent-blue); }
+  .card.purple h3 { color: var(--accent-purple); }
+  .card.amber h3  { color: var(--accent-amber); }
+  .card.rose h3   { color: var(--accent-rose); }
+  .card.emerald h3{ color: var(--accent-emerald); }
+
+  .card p { font-size: 0.8rem; color: var(--text-dim); line-height: 1.55; }
+  .card .module {
+    display: inline-block; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px 8px; margin-top: 8px; color: var(--text-dim);
+  }
+
+  .connector { display: flex; justify-content: center; align-items: center; height: 40px; position: relative; }
+  .connector .arrow { width: 2px; height: 100%; position: relative; }
+  .connector .arrow::before {
+    content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 100%;
+    background: linear-gradient(to bottom, var(--border), var(--accent-blue));
+  }
+  .connector .arrow::after {
+    content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent; border-right: 6px solid transparent;
+    border-top: 8px solid var(--accent-blue);
+  }
+  .connector.purple .arrow::before { background: linear-gradient(to bottom, var(--border), var(--accent-purple)); }
+  .connector.purple .arrow::after  { border-top-color: var(--accent-purple); }
+  .connector.amber .arrow::before  { background: linear-gradient(to bottom, var(--border), var(--accent-amber)); }
+  .connector.amber .arrow::after   { border-top-color: var(--accent-amber); }
+  .connector.rose .arrow::before   { background: linear-gradient(to bottom, var(--border), var(--accent-rose)); }
+  .connector.rose .arrow::after    { border-top-color: var(--accent-rose); }
+  .connector.emerald .arrow::before{ background: linear-gradient(to bottom, var(--border), var(--accent-emerald)); }
+  .connector.emerald .arrow::after { border-top-color: var(--accent-emerald); }
+
+  .connector-label {
+    position: absolute; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; color: var(--text-dim); background: var(--bg);
+    padding: 0 8px; left: calc(50% + 14px); top: 50%; transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  .online-loop-box {
+    border: 2px dashed var(--accent-cyan); border-radius: 18px;
+    padding: 24px 16px 16px; position: relative; margin-top: 6px;
+  }
+  .online-loop-box .loop-label {
+    position: absolute; top: -11px; left: 24px;
+    background: var(--bg); padding: 0 10px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+    color: var(--accent-cyan); letter-spacing: 1px;
+  }
+
+  .feedback-row {
+    display: flex; justify-content: center; margin-top: 10px;
+  }
+  .feedback-pill {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    color: var(--accent-cyan); border: 1px solid rgba(34,211,238,0.3);
+    border-radius: 20px; padding: 4px 14px; background: rgba(34,211,238,0.06);
+  }
+  .feedback-pill svg { flex-shrink: 0; }
+
+  .legend {
+    margin-top: 44px; display: flex; gap: 24px;
+    justify-content: center; flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--text-dim); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-dot.blue   { background: var(--accent-blue); }
+  .legend-dot.purple { background: var(--accent-purple); }
+  .legend-dot.amber  { background: var(--accent-amber); }
+  .legend-dot.rose   { background: var(--accent-rose); }
+  .legend-dot.emerald{ background: var(--accent-emerald); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .phase { animation: fadeUp 0.5s ease both; }
+  .phase:nth-child(2)  { animation-delay: 0.05s; }
+  .phase:nth-child(3)  { animation-delay: 0.12s; }
+  .phase:nth-child(4)  { animation-delay: 0.19s; }
+  .phase:nth-child(5)  { animation-delay: 0.26s; }
+  .phase:nth-child(6)  { animation-delay: 0.33s; }
+  .phase:nth-child(7)  { animation-delay: 0.40s; }
+  .phase:nth-child(8)  { animation-delay: 0.47s; }
+  .phase:nth-child(9)  { animation-delay: 0.54s; }
+  .phase:nth-child(10) { animation-delay: 0.61s; }
+  .phase:nth-child(11) { animation-delay: 0.68s; }
+  .phase:nth-child(12) { animation-delay: 0.75s; }
+  .phase:nth-child(13) { animation-delay: 0.82s; }
+  .phase:nth-child(14) { animation-delay: 0.89s; }
+  .phase:nth-child(15) { animation-delay: 0.96s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>MetaPatch-AD &mdash; Process Flow</h1>
+    <p>Concept-drift-aware adaptive time-series forecasting with a PatchTST backbone, lightweight recurrent adapters, and online drift detection.</p>
+  </header>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="phase-label">Phase 1 &mdash; Data Ingestion</div>
+    <div class="phase-row center">
+      <div class="card blue">
+        <div class="card-icon">&#128202;</div>
+        <h3>ETT Time-Series Data</h3>
+        <p>Load ETTh1 / ETTh2 / ETTm1 / ETTm2 CSVs. Extract target (OT) and feature columns. Generate temporal marks: month, day, weekday, hour.</p>
+        <span class="module">datasets/ett.py &middot; ETTHourlyDataset</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector"><div class="arrow"></div><span class="connector-label">raw series + temporal marks</span></div></div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="phase-label">Phase 2 &mdash; Preprocessing &amp; Drift Simulation</div>
+    <div class="phase-row">
+      <div class="card blue">
+        <div class="card-icon">&#9874;</div>
+        <h3>StandardScaler</h3>
+        <p>Fit scaler on the training split only. Transform all splits (train / val / test). Store inverse_transform for metric recovery.</p>
+        <span class="module">datasets/ett.py &middot; __read_data__</span>
+      </div>
+      <div class="card purple">
+        <div class="card-icon">&#127754;</div>
+        <h3>Drift Injection (optional)</h3>
+        <p>Wrap dataset with a DriftScenario (SuddenDrift or GradualDrift) to synthetically inject concept drift at a specified index.</p>
+        <span class="module">drift/scenarios/ &middot; DriftedDatasetWrapper</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector purple"><div class="arrow"></div><span class="connector-label">scaled (B, seq_len, C) windows</span></div></div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="phase-label">Phase 3 &mdash; Sliding-Window Batching</div>
+    <div class="phase-row center">
+      <div class="card purple">
+        <div class="card-icon">&#128200;</div>
+        <h3>Sequence / Label / Pred Windows</h3>
+        <p>Slice into overlapping windows: seq_len=96 input, label_len=48 context overlap, pred_len=24 forecast horizon. Returns (x, y, x_mark, y_mark) tuples via DataLoader.</p>
+        <span class="module">datasets/ett.py &middot; __getitem__</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector amber"><div class="arrow"></div><span class="connector-label">torch batches &rarr; model</span></div></div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <div class="phase-label">Phase 4 &mdash; PatchTST Model Forward Pass</div>
+    <div class="phase-row">
+      <div class="card amber">
+        <div class="card-icon">&#9641;</div>
+        <h3>Patch Embedding</h3>
+        <p>Channel-independent unfolding into fixed-length patches. Linear projection &rarr; d_model=128 space. Add learnable positional embeddings + dropout.</p>
+        <span class="module">models/layers/patch_extractor.py</span>
+      </div>
+      <div class="card amber">
+        <div class="card-icon">&#9881;</div>
+        <h3>Transformer Encoder &times; N</h3>
+        <p>Pre-norm blocks (n_layers=3): Multi-Head Self-Attention (8 heads) &rarr; Feed-Forward Network &rarr; optional DriftAdapter residual branch.</p>
+        <span class="module">models/layers/attention.py &middot; transformer.py</span>
+      </div>
+      <div class="card amber">
+        <div class="card-icon">&#9733;</div>
+        <h3>Prediction Head</h3>
+        <p>Flatten patch tokens &rarr; Linear projection &rarr; reshape to (B, pred_len, C). Produces 24-step multivariate forecast.</p>
+        <span class="module">models/patchtst.py &middot; PatchTSTBackbone</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector amber"><div class="arrow"></div><span class="connector-label">y&#770; forecast output</span></div></div>
+
+  <!-- PHASE 4A -->
+  <div class="phase">
+    <div class="phase-label">Phase 4a &mdash; Adapter &amp; Embedding Detail</div>
+    <div class="phase-row">
+      <div class="card purple">
+        <div class="card-icon">&#128268;</div>
+        <h3>DriftAdapter (per layer)</h3>
+        <p>Lightweight bottleneck: Down-project &rarr; GELU &rarr; optional GRU recurrence &rarr; Up-project (zero-initialized). Residual: x + adapter(x). Only adapter params updated during online adaptation.</p>
+        <span class="module">models/adapters.py &middot; DriftAdapter</span>
+      </div>
+      <div class="card purple">
+        <div class="card-icon">&#128337;</div>
+        <h3>Hierarchical Time Embedding</h3>
+        <p>Learned embeddings summed across temporal granularities: month, day-of-month, weekday, hour. Provides rich temporal context to complement patch tokens.</p>
+        <span class="module">models/hier_embeddings.py</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector rose"><div class="arrow"></div><span class="connector-label">per-step MSE loss</span></div></div>
+
+  <!-- PHASE 5: ONLINE LOOP -->
+  <div class="phase">
+    <div class="phase-label">Phase 5 &mdash; Online Evaluation &amp; Adaptation Loop</div>
+    <div class="online-loop-box">
+      <span class="loop-label">&#x21BB; STREAMING LOOP &mdash; per batch on test stream</span>
+      <div class="phase-row">
+        <div class="card rose">
+          <div class="card-icon">&#128269;</div>
+          <h3>1. Predict (no_grad)</h3>
+          <p>Forward pass on the incoming batch with backbone in eval mode. Compute MSE(prediction, actual) as the streaming loss signal.</p>
+        </div>
+        <div class="card rose">
+          <div class="card-icon">&#9888;</div>
+          <h3>2. Drift Detection</h3>
+          <p>Feed loss value into ADWIN (adaptive windowing) or Page-Hinkley test. If drift detected &rarr; flag batch index, trigger adaptation step.</p>
+          <span class="module">drift/detectors/ &middot; ADWIN &middot; PageHinkley</span>
+        </div>
+        <div class="card rose">
+          <div class="card-icon">&#128260;</div>
+          <h3>3. Buffer &amp; Adapt</h3>
+          <p>Append (x, y) to replay buffer. On drift: freeze backbone, run gradient steps on adapter parameters only using buffered data. Reset detector state.</p>
+          <span class="module">training/online_loop.py &middot; OnlineEvaluationLoop</span>
+        </div>
+      </div>
+      <div class="feedback-row">
+        <div class="feedback-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+          Feedback loop: adapted model re-enters prediction for next batch
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase"><div class="connector emerald"><div class="arrow"></div><span class="connector-label">accumulated predictions, losses, drift_indices</span></div></div>
+
+  <!-- PHASE 6 -->
+  <div class="phase">
+    <div class="phase-label">Phase 6 &mdash; Evaluation &amp; Outputs</div>
+    <div class="phase-row">
+      <div class="card emerald">
+        <div class="card-icon">&#128200;</div>
+        <h3>Drift-Aware Metrics</h3>
+        <p>Recovery time post-drift, performance drop magnitude, AUEC (area under error curve). Aggregated statistics per detected drift event.</p>
+        <span class="module">evaluation/drift_metrics.py</span>
+      </div>
+      <div class="card emerald">
+        <div class="card-icon">&#9889;</div>
+        <h3>Efficiency Analysis</h3>
+        <p>Total vs. trainable parameter counts. Adapter overhead ratio. GFLOPs estimate for linear layers to quantify compute cost.</p>
+        <span class="module">evaluation/complexity.py</span>
+      </div>
+      <div class="card emerald">
+        <div class="card-icon">&#128190;</div>
+        <h3>Saved Outputs</h3>
+        <p>Predictions &amp; actuals as numpy arrays. Loss trace and drift indices saved as .npy files. Summary statistics printed to console.</p>
+        <span class="module">scripts/run_online_eval.py</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot blue"></div>Data Pipeline</div>
+    <div class="legend-item"><div class="legend-dot purple"></div>Feature Engineering &amp; Adapters</div>
+    <div class="legend-item"><div class="legend-dot amber"></div>Model Architecture</div>
+    <div class="legend-item"><div class="legend-dot rose"></div>Online Adaptation Loop</div>
+    <div class="legend-item"><div class="legend-dot emerald"></div>Evaluation &amp; Output</div>
+  </div>
+</div>
+</body>
+</html>

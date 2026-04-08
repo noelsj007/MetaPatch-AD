@@ -1,0 +1,6 @@
+# Shift magnitude, start_time [cite: 251]
+# Sudden drift simulation parameters
+
+shift_magnitude: 2.0
+start_time: 1000
+affected_variables: []  # Empty means all variables

@@ -1,0 +1,10 @@
+# Backbone settings (patch_len, stride, d_model) [cite: 270]
+# PatchTST model configuration
+
+patch_len: 16
+stride: 8
+d_model: 128
+n_heads: 8
+n_layers: 3
+d_ff: 256
+dropout: 0.1

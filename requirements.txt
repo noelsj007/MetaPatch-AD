@@ -1,0 +1,7 @@
+# MetaPatch-AD Dependencies
+# PyTorch, NumPy, Pandas, Scikit-learn [cite: 325]
+
+torch>=2.0.0
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0

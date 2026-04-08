@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -L -o /Users/noelsjacob/Documents/Research/MetaPatch-AD/data/raw/ETTh1.csv \"https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv\")",
+      "Read(//Library/Frameworks/Python.framework/Versions/3.13/bin/**)",
+      "Bash(.venv/bin/python -c \"import torch; print\\('torch', torch.__version__\\); import sklearn; print\\('sklearn ok'\\); import pandas; print\\('pandas ok'\\)\")",
+      "Bash(.venv/bin/python -c \"from metapatch_ad.evaluation.complexity import print_model_efficiency; print\\('import ok'\\)\")",
+      "Bash(.venv/bin/python scripts/run_baseline.py)",
+      "Bash(.venv/bin/python -c ':*)",
+      "Bash(.venv/bin/pip install:*)",
+      "Bash(ls -la /Users/noelsjacob/Documents/Research/MetaPatch-AD/results/*.md)",
+      "Bash(gh auth:*)"
+    ]
+  }
+}

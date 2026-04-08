@@ -1,0 +1,12 @@
+# Thresholds for ADWIN (delta) & Page-Hinkley (lambda) [cite: 279]
+# Drift detection configuration
+
+adwin:
+  delta: 0.05  # Significance level for ADWIN
+  min_window_size: 10
+  max_window_size: 1000
+
+page_hinkley:
+  lambda: 0.05  # Threshold for Page-Hinkley test
+  alpha: 0.99  # Forgetting factor
+  min_window_size: 10
